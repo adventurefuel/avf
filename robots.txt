@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /$
 Disallow: /
-Sitemap: https://www.adventurefuel.agency/sitemap.xml
+Sitemap: https://adventurefuel.agency/sitemap.xml
