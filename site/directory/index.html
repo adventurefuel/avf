@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="/assets/js/gate.js?v=1"></script>
+<title>Directory | The Book, Rebuilt Digital</title>
+<meta name="description" content="Find local businesses in Macomb County: search by name, category and city.">
+<meta name="theme-color" content="#F3EFE6">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Outfit:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/assets/book.css?v=1">
+<style>
+.mast-name .logo-book{font-size:clamp(64px,13vw,150px)}
+.nav{display:flex;gap:22px;overflow-x:auto;padding:12px 0;border-bottom:1px solid var(--ink);font-weight:700;font-size:13px;letter-spacing:.14em;text-transform:uppercase;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav a{text-decoration:none;white-space:nowrap}
+.nav a:hover,.nav a[aria-current]{color:var(--orange)}
+.dir-head{padding:34px 0 20px}
+.dir-head h1{font-size:clamp(50px,9vw,104px)}
+.filters{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:18px 0 22px;border-bottom:3px solid var(--ink)}
+@media (min-width:820px){.filters{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr)}}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:16px 0 4px;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:44px;padding:0 14px;border:2px solid var(--ink);background:var(--paper);font:700 13px/1 var(--body);letter-spacing:.1em;text-transform:uppercase;cursor:pointer;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--cream)}
+.count{font-weight:700;font-size:13px;letter-spacing:.14em;text-transform:uppercase;padding:18px 0 10px;color:var(--muted)}
+.results{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px;list-style:none;padding:0;margin:0}
+.biz{border:3px solid var(--ink);background:var(--paper);padding:18px;display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit;transition:transform .12s,box-shadow .12s}
+.biz:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--orange)}
+.biz .k{font-weight:700;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.biz h2{font-size:30px;line-height:.95;overflow-wrap:anywhere}
+.biz p{margin:0;font-size:16px}
+.badge{align-self:flex-start;font-weight:700;font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:4px 8px;background:var(--gold)}
+.more{display:flex;justify-content:center;padding:28px 0}
+.empty{border:3px dashed var(--ink);padding:26px;text-align:center;font-weight:600}
+.skel{height:150px;border:3px solid #d9d3c7;background:linear-gradient(90deg,#efe9dd,#f7f3ea,#efe9dd);background-size:200% 100%;animation:sk 1.2s infinite linear}
+@keyframes sk{to{background-position:-200% 0}}
+/* listing detail */
+.detail{padding:30px 0 10px}
+.back{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:700;font-size:13px;letter-spacing:.14em;text-transform:uppercase;text-decoration:none}
+.detail h1{font-size:clamp(48px,9vw,110px);margin:14px 0 10px;overflow-wrap:anywhere}
+.facts{display:grid;grid-template-columns:minmax(0,1fr);gap:0;border:3px solid var(--ink);margin-top:22px;background:var(--paper)}
+@media (min-width:820px){.facts{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.fact{padding:16px 18px;border-bottom:1px solid var(--ink)}
+.fact small{display:block;font-weight:700;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.fact a{font-weight:600;overflow-wrap:anywhere}
+.actions{display:flex;flex-wrap:wrap;gap:14px;margin-top:22px}
+.claimbox{margin-top:36px}
+.claim-full{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px 16px;margin-top:22px}
+.claim-full .wide{grid-column:1/-1}
+.foot{padding-top:22px;padding-bottom:90px;font-size:14px;display:flex;flex-direction:column;gap:8px;border-top:3px solid var(--ink);margin-top:56px}
+.foot .attr{color:var(--muted)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div class="mast">
+    <div class="mast-top"><span>Macomb County Edition</span><a href="/site/">← The magazine</a></div>
+    <div class="mast-name"><a href="/site/directory/" class="logo-book" style="text-decoration:none">The Book<small><b>Rebuilt Digital</b></small></a></div>
+  </div>
+  <nav class="nav" aria-label="Sections"><a href="/site/">Magazine</a><a href="/site/directory/" aria-current="page">Directory</a><a href="/site/#readers">For readers</a><a href="/site/#claim">Claim yours</a></nav>
+</header>
+
+<main class="wrap">
+  <!-- Browse view -->
+  <section id="browse" aria-labelledby="dirH">
+    <div class="dir-head">
+      <span class="tag o">Directory</span>
+      <h1 id="dirH" style="margin-top:14px">Find it in <span class="hot">The Book.</span></h1>
+    </div>
+    <form class="filters" id="filters" role="search" onsubmit="return false">
+      <div class="field"><label for="q">Search businesses</label><input id="q" type="search" placeholder="Pizza, barber, tire shop…" autocomplete="off" enterkeyhint="search"></div>
+      <div class="field"><label for="city">City</label>
+        <select id="city"><option value="">All cities</option><option>Chesterfield</option><option>Clinton Township</option><option>Fraser</option><option>Harrison Township</option><option>Macomb Township</option><option>Mount Clemens</option><option>Roseville</option><option>Shelby Township</option><option>St. Clair Shores</option><option>Sterling Heights</option><option>Utica</option><option>Warren</option></select></div>
+      <div class="field"><label for="sort">Sort</label>
+        <select id="sort"><option value="name">A to Z</option><option value="city">By city</option></select></div>
+    </form>
+    <div class="cats" id="cats" role="group" aria-label="Category"></div>
+    <p class="count" id="count" aria-live="polite"></p>
+    <ul class="results" id="results"></ul>
+    <div class="more"><button class="btn alt" id="more" type="button" hidden>Show more</button></div>
+  </section>
+
+  <!-- Listing view -->
+  <article id="detail" class="detail" hidden aria-live="polite"></article>
+</main>
+
+<footer class="wrap foot">
+  <span>The Book, Rebuilt Digital · Macomb County · by Adventure Fuel</span>
+  <span class="attr">Business data includes information from Overture Maps Foundation and © <a href="https://www.openstreetmap.org/copyright" rel="noopener" target="_blank">OpenStreetMap</a> contributors. <a href="/site/sources/">Data sources</a></span>
+</footer>
+
+<template id="claimTpl">
+  <section class="claimbox sec dark" style="padding:32px 24px;border-top-color:var(--orange)" aria-labelledby="clH">
+    <span class="no">Own this business?</span>
+    <h2 id="clH" style="font-size:clamp(40px,7vw,72px)">Claim this <span class="hot">listing.</span></h2>
+    <p class="lead" style="margin-top:12px">Free. We’ll confirm it’s you with a code sent to the business phone or a business email, then you can fix your info and see your numbers.</p>
+    <form class="claim-full" data-dir-claim novalidate aria-label="Claim this listing">
+      <input type="hidden" name="listing_id">
+      <div class="field"><label for="cb">Business name</label><input id="cb" name="business" autocomplete="organization" required></div>
+      <div class="field"><label for="co">Your name</label><input id="co" name="owner" autocomplete="name"></div>
+      <div class="field"><label for="ce">Email</label><input id="ce" name="email" type="email" autocomplete="email" inputmode="email" required></div>
+      <div class="field"><label for="cp">Phone <i>(optional)</i></label><input id="cp" name="phone" type="tel" autocomplete="tel" inputmode="tel"></div>
+      <div class="field"><label for="cs">Street address</label><input id="cs" name="street" autocomplete="street-address"></div>
+      <div class="field"><label for="cy">City</label><input id="cy" name="city" autocomplete="address-level2"></div>
+      <input type="hidden" name="category">
+      <div class="hp" aria-hidden="true"><label for="chp">Leave blank</label><input id="chp" name="company_site" tabindex="-1" autocomplete="off"></div>
+      <div class="wide"><button class="btn" type="submit">Claim This Listing</button><p class="msg" role="alert"></p>
+        <p class="fine">Tip: an email on your business’s own website domain (like you@yourbusiness.com) is the fastest way to verify.</p></div>
+    </form>
+  </section>
+</template>
+
+<script src="/assets/js/config.js"></script>
+<script src="/assets/af.js" defer></script>
+<script src="/assets/js/tbk-config.js?v=1"></script>
+<script src="/assets/js/directory.js?v=1" defer></script>
+</body>
+</html>
