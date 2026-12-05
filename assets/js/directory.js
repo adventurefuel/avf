@@ -54,13 +54,32 @@
     var parts = ['select=' + LIST_COLS,
       'order=is_featured.desc,' + (state.sort === 'city' ? 'city.asc,name.asc' : 'name.asc') + ',id.asc',
       'limit=' + PAGE, 'offset=' + offset];
-    var q = clean(state.q);
-    // quoted so periods in names ("St. John") don't break PostgREST's or=() syntax; clean() already removed quotes
-    if (q) { var v = encodeURIComponent('"*' + q + '*"'); parts.push('or=(name.ilike.' + v + ',subcategory.ilike.' + v + ')'); }
-    if (state.city) parts.push('city=eq.' + encodeURIComponent(state.city));
-    if (state.cat) parts.push('category=eq.' + encodeURIComponent(state.cat));
-    return 'published_listings?' + parts.join('&');
+    return 'published_listings?' + parts.concat(filters(state.q, state.city, state.cat)).join('&');
   }
+  // search_text = name + type + website host + name without spaces (all lowercase), so "lino realty",
+  // "linorealty" and "linorealty.com" all match. Quoted so periods don't break PostgREST's or=() syntax.
+  function filters(qRaw, city, cat) {
+    var out = [], q = clean(String(qRaw || '').toLowerCase().replace(/^\s*(https?:\/\/)?(www\.)?/, '').replace(/\/.*$/, ''));
+    if (q) {
+      var terms = [q, q.replace(/ /g, '')].filter(function (t, i, a) { return t && a.indexOf(t) === i; });
+      out.push('or=(' + terms.map(function (t) { return 'search_text.like.' + encodeURIComponent('"*' + t + '*"'); }).join(',') + ')');
+    }
+    if (city) out.push('city=eq.' + encodeURIComponent(city));
+    if (cat) out.push('category=eq.' + encodeURIComponent(cat));
+    return out;
+  }
+  // When a search finds nothing because a city/category filter is on, say how many it finds without them.
+  function offerWiderSearch(box) {
+    if (!state.q || (!state.cat && !state.city)) return;
+    api('published_listings?select=id&limit=1&' + filters(state.q, '', '').join('&'), { headers: { Prefer: 'count=exact' } }).then(function (res) {
+      var m = /\/(\d+)$/.exec(res.range || ''), n = m ? +m[1] : 0;
+      if (!n) return;
+      var b = el('button', 'btn', 'Show ' + n.toLocaleString() + (n === 1 ? ' match' : ' matches') + ' in all ' + (state.cat && state.city ? 'categories and cities' : state.cat ? 'categories' : 'cities'));
+      b.type = 'button'; b.style.display = 'flex'; b.style.margin = '6px auto 16px'; b.onclick = clearFilters;
+      box.insertBefore(b, box.firstChild.nextSibling);
+    }).catch(function () {});
+  }
+  function clearFilters() { state.cat = ''; state.city = ''; els.city.value = ''; paintCats(); changed(); }
   function card(r) {
     var li = el('li'), a = el('a', 'biz');
     a.href = '#listing=' + r.id;
@@ -86,11 +105,15 @@
       state.offset += res.rows.length;
       els.count.textContent = state.total.toLocaleString() + (state.total === 1 ? ' business' : ' businesses') +
         (state.cat ? ' · ' + state.cat : '') + (state.city ? ' · ' + state.city : '');
+      if (state.cat || state.city) {
+        var clr = el('button', 'clear', 'Clear filters ×'); clr.type = 'button'; clr.onclick = clearFilters; els.count.appendChild(clr);
+      }
       if (!state.total) {
         var li = el('li', 'empty'); li.style.gridColumn = '1/-1';
-        li.appendChild(el('p', null, 'Nothing matches that yet. Try a shorter search or another city.'));
+        li.appendChild(el('p', null, 'Nothing matches that' + (state.cat || state.city ? ' with these filters.' : ' yet. Try a shorter search.')));
         var a = el('a', null, 'Own a business that’s missing? Add it free.'); a.href = '/site/#claim';
         li.appendChild(a); els.results.appendChild(li);
+        offerWiderSearch(li);
       }
       els.more.hidden = state.offset >= state.total; els.more.disabled = false;
     }).catch(function (e) {
@@ -106,7 +129,12 @@
     b.onclick = function () { state.cat = state.cat === c ? '' : c; paintCats(); changed(); };
     els.cats.appendChild(b);
   });
-  function paintCats() { els.cats.querySelectorAll('.chip').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.cat === state.cat)); }); }
+  function paintCats() {
+    els.cats.querySelectorAll('.chip').forEach(function (b) {
+      var on = b.dataset.cat === state.cat; b.setAttribute('aria-pressed', String(on));
+      if (on) els.cats.scrollLeft = Math.max(0, b.offsetLeft - els.cats.offsetLeft - 8);   // keep the selected chip in view
+    });
+  }
   els.q.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(function () { state.q = els.q.value.trim(); changed(); }, 250); });
   els.city.addEventListener('change', function () { state.city = els.city.value; changed(); });
   els.sort.addEventListener('change', function () { state.sort = els.sort.value; changed(); });
