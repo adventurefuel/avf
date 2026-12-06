@@ -47,6 +47,16 @@
 .tier.sponsor{background:var(--gold)}
 .tier .btn{margin-top:18px;width:100%}
 .tier.featured .btn{background:var(--orange);color:var(--ink);border-color:var(--orange);box-shadow:5px 5px 0 var(--cream)}
+.tier .price small{font-family:var(--body);font-size:16px;font-weight:700;letter-spacing:.06em;text-transform:none;margin-left:4px}
+.tier.spot{background:var(--gold);box-shadow:8px 8px 0 var(--ink)}
+.tier.spot .tag{background:var(--ink);color:var(--gold)}
+.tier .addon{margin-top:16px;padding:14px;border:2px dashed var(--ink);background:rgba(255,255,255,.55)}
+.tier .addon b{font-family:var(--display);font-weight:400;font-size:22px;text-transform:uppercase;display:block;line-height:1;margin-top:8px}
+.tier .addon .p{font-family:var(--display);font-size:28px;margin-top:6px}
+.tier .note{font-size:13px;color:var(--muted);margin-top:10px}
+.story-cta{margin-top:28px;display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;justify-content:space-between;border:3px solid var(--ink);background:var(--ink);color:var(--cream);padding:22px;box-shadow:8px 8px 0 var(--orange)}
+.story-cta h3{font-size:clamp(32px,5vw,48px);margin:8px 0 6px}.story-cta p{margin:0;max-width:34em}
+.story-cta .btn{background:var(--orange);color:var(--ink);border-color:var(--orange);box-shadow:5px 5px 0 var(--cream)}
 /* readers */
 .finds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:0;border:3px solid var(--ink)}
 .find{padding:20px;border-right:1px solid var(--ink);border-bottom:1px solid var(--ink);background:var(--paper)}
@@ -112,35 +122,18 @@
     <div class="steps">
       <div class="step"><h3>Claim your free listing</h3><p>Your business is already in The Book. Claim it to make sure your hours, phone, photos and links are right.</p></div>
       <div class="step"><h3>Get discovered</h3><p>Locals who want to know where to go find you by category, neighborhood, deals and events.</p></div>
-      <div class="step"><h3>Grow when you’re ready</h3><p>Upgrade for premium placement, a video spotlight and a dashboard that proves it’s working.</p></div>
+      <div class="step"><h3>Go video when you’re ready</h3><p>Upgrade to a Video Spotlight: video in the feed, gold treatment, pinned above free listings, and your real viewer numbers.</p></div>
     </div>
   </section>
 
   <!-- 3. Three layers -->
   <section class="sec wrap" id="layers" aria-labelledby="layH">
-    <div class="sec-head"><div><span class="no">No. 02</span><h2 id="layH">Three ways <span class="hot">in</span></h2></div><p class="lead" style="max-width:26em">Everybody gets in free. The big dogs pay to stand out.</p></div>
-    <div class="grid3">
-      <article class="card tier">
-        <span class="tag g">Layer 1</span>
-        <h3>Free listing</h3>
-        <ul><li>Your listing in the magazine</li><li>Post deals and coupons</li><li>Post your events</li><li>Control your info</li></ul>
-        <div class="price">Free</div>
-        <a class="btn" href="#claim">Claim it</a>
-      </article>
-      <article class="card tier featured">
-        <span class="tag">Layer 2</span>
-        <h3>Featured</h3>
-        <ul><li>Premium placement in your category</li><li>A ~30-second Video Spotlight — the new color ad</li><li>Clicks and views proof dashboard</li></ul>
-        <div class="price">Talk to us</div>
-        <a class="btn" href="#claim">Claim, then upgrade</a>
-      </article>
-      <article class="card tier sponsor">
-        <span class="tag">Layer 3</span>
-        <h3>Sponsors &amp; Big Dogs</h3>
-        <ul><li>Presenting sponsorships</li><li>Section and city takeovers</li><li>Premium packages built around you</li></ul>
-        <div class="price">Talk to us</div>
-        <a class="btn" href="#claim">Start the conversation</a>
-      </article>
+    <div class="sec-head"><div><span class="no">No. 02</span><h2 id="layH">Ways <span class="hot">in</span></h2></div><p class="lead" style="max-width:26em">Everybody gets in free. Go video when you’re ready to stand out.</p></div>
+    <!-- Tiers and prices come from the admin Pricing page (book_pricing table). Nothing is hardcoded here. -->
+    <div class="grid3" id="tiers" aria-live="polite"><p class="fine">Loading options…</p></div>
+    <div class="story-cta">
+      <div><span class="tag o">Sum-Bourbon Joe</span><h3>Got a story?</h3><p>Book Joe’s podcast to come out and record an on-site episode or interview at your business.</p></div>
+      <a class="btn" href="https://sbjmacomb.com/tell-your-story.html" target="_blank" rel="noopener">Tell Us Your Story</a>
     </div>
   </section>
 
@@ -208,7 +201,7 @@
         <div class="field"><label for="fy">City</label><input id="fy" name="city" list="cities" autocomplete="address-level2" placeholder="Clinton Township"></div>
         <datalist id="cities"><option>Clinton Township</option><option>Sterling Heights</option><option>Macomb Township</option><option>Mount Clemens</option><option>Shelby Township</option><option>Warren</option><option>Roseville</option><option>St. Clair Shores</option><option>Chesterfield</option><option>Harrison Township</option><option>Fraser</option><option>Utica</option><option>Sanford, FL</option></datalist>
         <div class="hp" aria-hidden="true"><label for="fs">Leave blank</label><input id="fs" name="company_site" tabindex="-1" autocomplete="off"></div>
-        <div class="wide"><button class="btn" type="submit">Claim Your Free Listing</button><p class="msg" role="alert"></p><p class="fine">Free listing, always. Featured and sponsor spots: talk to us after you claim.</p></div>
+        <div class="wide"><button class="btn" type="submit">Claim Your Free Listing</button><p class="msg" role="alert"></p><p class="fine">Free listing, always. Video Spotlight and sponsor spots: talk to us after you claim.</p></div>
       </form>
     </div>
   </section>
@@ -221,6 +214,7 @@
 </footer>
 <script src="/assets/js/config.js"></script>
 <script src="/assets/js/book.js?v=1" defer></script>
+<script src="/assets/js/book-pricing.js?v=1" defer></script>
 <script src="/assets/js/site.js" defer></script>
 <script src="/assets/js/book-app.js?v=2" defer></script>
 </body>

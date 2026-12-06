@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="/assets/js/gate.js?v=1"></script>
+<title>Pricing admin | The Book</title>
+<meta name="theme-color" content="#F3EFE6">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/book/book-favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Outfit:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/assets/book.css?v=1">
+<style>
+.adm{padding:30px 0 110px}
+.adm h1{font-size:clamp(46px,8vw,84px);margin:12px 0 8px}
+.row{border:3px solid var(--ink);background:var(--paper);padding:18px;margin-top:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px 16px;align-items:end}
+.row.off{opacity:.6}
+.row .wide{grid-column:1/-1}
+textarea{width:100%;min-height:96px;padding:12px 14px;border:3px solid var(--ink);border-radius:0;font:500 16px/1.4 var(--body);resize:vertical}
+textarea:focus{outline:none;box-shadow:0 0 0 3px var(--orange)}
+.chk{display:flex;gap:10px;align-items:center;font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;min-height:56px}
+.chk input{width:24px;min-height:24px;height:24px;padding:0;appearance:auto;-webkit-appearance:checkbox}
+.keyl{font-weight:700;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.saved{font-weight:700;color:#1E7A3A}
+.toolbar{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+</style>
+</head>
+<body>
+<main class="wrap adm">
+  <a href="/site/" class="keyl" style="text-decoration:none">← The magazine</a>
+  <h1>Pricing <span class="hot">admin</span></h1>
+  <p class="lead">Tiers and prices for The Book. Changes show on the magazine page right away. Turn a row off to hide it.</p>
+  <p class="msg" id="err" role="alert"></p>
+  <div id="rows" aria-live="polite"><p class="fine">Loading…</p></div>
+  <div class="toolbar"><button class="btn alt" type="button" id="add">Add a service</button></div>
+</main>
+<script src="/assets/js/config.js"></script>
+<script>
+(function () {
+  var C = window.AF_CONFIG, sb = window.supabase.createClient(C.supabaseUrl, C.supabaseKey);
+  var rowsEl = document.getElementById('rows'), err = document.getElementById('err');
+  var TIERS = ['Free', 'Spotlight', 'Sponsor', 'Service'], BILL = { forever: 'Free forever', month: 'Per month', one_time: 'One-time', custom: 'Talk to us (no price)' };
+  function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+  function field(label, input) { var d = el('div', 'field'); var l = el('label', null, label); var id = 'f' + Math.random().toString(36).slice(2, 8); l.htmlFor = id; input.id = id; d.appendChild(l); d.appendChild(input); return d; }
+  function sel(opts, v) { var s = el('select'); Object.keys(opts).forEach(function (k) { var o = el('option', null, opts[k]); o.value = k; if (k === v) o.selected = true; s.appendChild(o); }); return s; }
+  function arrToObj(a) { var o = {}; a.forEach(function (x) { o[x] = x; }); return o; }
+
+  function render(r, isNew) {
+    var f = el('form', 'row' + (r.active === false ? ' off' : '')); f.noValidate = true;
+    var head = el('div', 'wide'); head.appendChild(el('span', 'keyl', isNew ? 'New service' : 'Key: ' + r.key)); f.appendChild(head);
+    var name = el('input'); name.value = r.name || ''; name.maxLength = 60; f.appendChild(field('Name', name));
+    var tier = sel(arrToObj(TIERS), r.tier || 'Service'); f.appendChild(field('Tier', tier));
+    var price = el('input'); price.inputMode = 'decimal'; price.value = r.price_cents == null ? '' : (r.price_cents / 100).toString(); price.placeholder = 'blank = Talk to us'; f.appendChild(field('Price ($)', price));
+    var bill = sel(BILL, r.billing || 'one_time'); f.appendChild(field('Billing', bill));
+    var sort = el('input'); sort.inputMode = 'numeric'; sort.value = r.sort == null ? 60 : r.sort; f.appendChild(field('Order', sort));
+    var addon = el('label', 'chk'); var ac = el('input'); ac.type = 'checkbox'; ac.checked = !!r.is_addon; addon.appendChild(ac); addon.appendChild(document.createTextNode('Add-on (shows inside its tier)')); f.appendChild(addon);
+    var act = el('label', 'chk'); var on = el('input'); on.type = 'checkbox'; on.checked = r.active !== false; act.appendChild(on); act.appendChild(document.createTextNode('Show on site')); f.appendChild(act);
+    var blurb = el('input'); blurb.value = r.blurb || ''; blurb.maxLength = 300; var bf = field('Short line', blurb); bf.className += ' wide'; f.appendChild(bf);
+    var feats = el('textarea'); feats.value = (r.features || []).join('\n'); var ff = field('What’s included (one per line, max 8)', feats); ff.className += ' wide'; f.appendChild(ff);
+    var foot = el('div', 'wide'); var save = el('button', 'btn', isNew ? 'Add service' : 'Save'); save.type = 'submit'; var msg = el('span', 'saved'); msg.style.marginLeft = '14px';
+    foot.appendChild(save); foot.appendChild(msg); f.appendChild(foot);
+
+    f.onsubmit = function (e) {
+      e.preventDefault(); err.textContent = ''; msg.textContent = '';
+      var p = price.value.trim().replace(/[$,]/g, ''), cents = p === '' ? null : Math.round(parseFloat(p) * 100);
+      if (p !== '' && (!isFinite(cents) || cents < 0)) { err.textContent = 'Price must be a number, like 40 or 225.'; price.focus(); return; }
+      if (!name.value.trim()) { err.textContent = 'Add a name.'; name.focus(); return; }
+      var lines = feats.value.split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
+      if (lines.length > 8) { err.textContent = 'Keep it to 8 lines or fewer.'; feats.focus(); return; }
+      var data = { name: name.value.trim(), tier: tier.value, price_cents: bill.value === 'custom' ? null : cents, billing: bill.value,
+        blurb: blurb.value.trim() || null, features: lines, is_addon: ac.checked, active: on.checked, sort: parseInt(sort.value, 10) || 0 };
+      save.disabled = true;
+      var q = isNew
+        ? sb.from('book_pricing').insert(Object.assign({ key: data.name.toLowerCase().replace(/[^a-z]+/g, '_').replace(/^_|_$/g, '').slice(0, 30) || 'service' }, data)).select()
+        : sb.from('book_pricing').update(data).eq('key', r.key).select();
+      q.then(function (res) {
+        save.disabled = false;
+        if (res.error || !res.data || !res.data.length) { err.textContent = (res.error && res.error.message) || 'Not saved. Are you signed in as an admin?'; return; }
+        if (isNew) return load();
+        msg.textContent = 'Saved'; f.className = 'row' + (data.active ? '' : ' off');
+      });
+    };
+    return f;
+  }
+  function load() {
+    sb.from('book_pricing').select('*').order('sort').then(function (res) {
+      rowsEl.textContent = '';
+      if (res.error) { err.textContent = res.error.message.indexOf('book_pricing') > -1 ? 'The pricing table isn’t set up yet.' : res.error.message; return; }
+      res.data.forEach(function (r) { rowsEl.appendChild(render(r, false)); });
+    });
+  }
+  document.getElementById('add').onclick = function () { rowsEl.appendChild(render({ tier: 'Service', billing: 'one_time', active: true, features: [] }, true)); };
+  load();
+})();
+</script>
+</body>
+</html>

@@ -26,6 +26,20 @@
   function fmtPhone(e164) { var d = String(e164 || '').replace(/\D/g, '').replace(/^1(?=\d{10}$)/, ''); return d.length === 10 ? '(' + d.slice(0, 3) + ') ' + d.slice(3, 6) + '-' + d.slice(6) : e164; }
   function safeUrl(u) { return /^https?:\/\//i.test(u || '') ? u : null; }
   function host(u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return u; } }
+  // Never show source/pipeline labels publicly (e.g. "unclassified-by-source (name keyword)").
+  function typeLabel(r) { var t = r.subcategory || ''; return (!t || /unclassified|by-source|\(|_/i.test(t)) ? r.category : t; }
+  // One clean address format: "20727 E 12 Mile Rd". The database view does this too; this is the backstop.
+  var ABBR = { road: 'Rd', street: 'St', avenue: 'Ave', drive: 'Dr', highway: 'Hwy', boulevard: 'Blvd', lane: 'Ln', court: 'Ct', parkway: 'Pkwy', suite: 'Ste', east: 'E', west: 'W', north: 'N', south: 'S' };
+  function cleanStreet(a) {
+    if (!a) return '';
+    a = String(a).split(',')[0].replace(/\s+(in|at) the .*$/i, '').replace(/\s*@\s*/g, ' & ').replace(/\.(?=\s|$)/g, '').replace(/\s+/g, ' ').trim();
+    return a.split(' ').map(function (w) {
+      var k = w.toLowerCase(); if (ABBR[k]) return ABBR[k];
+      if (/^\d/.test(w)) return w.toLowerCase();
+      if (/^[NSEW]$/i.test(w)) return w.toUpperCase();
+      return w === w.toUpperCase() || w === w.toLowerCase() ? w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() : w;
+    }).join(' ');
+  }
 
   /* ---------- tracking (off until the track function is deployed) ---------- */
   function track(type, listingId) {
@@ -81,11 +95,12 @@
   }
   function clearFilters() { state.cat = ''; state.city = ''; els.city.value = ''; paintCats(); changed(); }
   function card(r) {
-    var li = el('li'), a = el('a', 'biz');
+    var li = el('li'), a = el('a', 'biz' + (r.is_featured ? ' spot' : ''));
     a.href = '#listing=' + r.id;
-    a.appendChild(el('span', 'k', r.subcategory ? r.subcategory : r.category));
+    if (r.is_featured) a.appendChild(el('span', 'spotflag', '★ Video Spotlight'));
+    a.appendChild(el('span', 'k', typeLabel(r)));
     a.appendChild(el('h2', null, r.name));
-    a.appendChild(el('p', null, [r.street_address, r.city].filter(Boolean).join(', ')));
+    a.appendChild(el('p', null, [cleanStreet(r.street_address), r.city].filter(Boolean).join(', ')));
     if (r.is_claimed) a.appendChild(el('span', 'badge', 'Owner verified'));
     li.appendChild(a); return li;
   }
@@ -161,7 +176,7 @@
       if (r.is_claimed) { var b = el('span', 'tag g', 'Owner verified'); b.style.marginLeft = '8px'; tags.appendChild(b); }
       els.detail.appendChild(tags);
       els.detail.appendChild(el('h1', null, r.name));
-      if (r.subcategory) els.detail.appendChild(el('p', 'lead', r.subcategory.charAt(0).toUpperCase() + r.subcategory.slice(1) + ' in ' + r.city));
+      var tl = typeLabel(r); els.detail.appendChild(el('p', 'lead', tl.charAt(0).toUpperCase() + tl.slice(1) + ' in ' + r.city));
       if (r.description) els.detail.appendChild(el('p', 'lead', r.description));
 
       var maps = safeUrl(r.maps_url) || 'https://www.google.com/maps/search/?api=1&query=' +
@@ -174,7 +189,7 @@
       els.detail.appendChild(acts);
 
       var facts = el('div', 'facts');
-      facts.appendChild(fact('Address', el('span', null, [r.street_address, r.city + ', MI ' + (r.zip || '')].filter(Boolean).join(', ').trim())));
+      facts.appendChild(fact('Address', el('span', null, [cleanStreet(r.street_address), r.city + ', MI ' + (r.zip || '')].filter(Boolean).join(', ').trim())));
       if (r.phone) facts.appendChild(fact('Phone', link(fmtPhone(r.phone), 'tel:' + r.phone)));
       if (web) facts.appendChild(fact('Website', link(host(web), web, true)));
       if (r.hours) facts.appendChild(fact('Hours', el('span', null, r.hours)));
@@ -223,7 +238,7 @@
   }
   function mountClaim(r) {
     var node = document.getElementById('claimTpl').content.cloneNode(true), f = node.querySelector('form');
-    f.elements.listing_id.value = r.id; f.elements.business.value = r.name; f.elements.street.value = r.street_address || '';
+    f.elements.listing_id.value = r.id; f.elements.business.value = r.name; f.elements.street.value = cleanStreet(r.street_address);
     f.elements.city.value = r.city || ''; f.elements.category.value = r.category || '';
     els.detail.appendChild(node);
     var msg = f.querySelector('.msg'), btn = f.querySelector('button[type=submit]');
