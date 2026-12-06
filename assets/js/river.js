@@ -5,25 +5,25 @@
 (function () {
   var IMG = '/assets/img/river/';
   var FEED = [
-    { type: 'spotlight', name: 'Lino Realty', kind: 'Real estate · Clinton Township', video: IMG + 'lino-spotlight.mp4', img: IMG + 'lino-spotlight.jpg',
+    { type: 'spotlight', name: 'Lino Realty', alt: 'AI-generated poster of a brick suburban house at golden hour',  kind: 'Real estate · Clinton Township', video: IMG + 'lino-spotlight.mp4', img: IMG + 'lino-spotlight.jpg',
       line: 'Clinton Township homes, from first look to keys in hand.', phone: '+15862635111', web: 'https://linorealty.com',
       addr: '42822 Garfield Rd Ste 101a, Clinton Township', q: 'Lino Realty' },
-    { type: 'biz', name: 'Andiamo Pasta + Chops', kind: 'Italian steakhouse · Clinton Township', img: IMG + 'andiamo.jpg',
+    { type: 'biz', name: 'Andiamo Pasta + Chops', alt: 'AI-generated illustration of pasta and a grilled chop',  kind: 'Italian steakhouse · Clinton Township', img: IMG + 'andiamo.jpg',
       line: 'Pasta and chops on Hall Rd.', phone: '+15865328800', addr: '17430 Hall Rd, Clinton Township', q: 'Andiamo Pasta' },
-    { type: 'deal', name: 'Bellacino’s Pizza & Grinders', kind: 'Pizza · Clinton Township', img: IMG + 'bellacinos.jpg',
+    { type: 'deal', name: 'Bellacino’s Pizza & Grinders', alt: 'AI-generated illustration of pizza and a toasted grinder',  kind: 'Pizza · Clinton Township', img: IMG + 'bellacinos.jpg',
       offer: 'Free garlic bread', terms: 'With any large pizza. Sample offer for the preview.', code: 'BOOK-SAMPLE', phone: '+15867897932',
       addr: '39771 Garfield Rd, Clinton Township', q: 'Bellacino' },
-    { type: 'biz', name: 'Bad Brad’s BBQ', kind: 'Barbecue · Clinton Township', img: IMG + 'bad-brads.jpg',
+    { type: 'biz', name: 'Bad Brad’s BBQ', alt: 'AI-generated illustration of smoked brisket and ribs',  kind: 'Barbecue · Clinton Township', img: IMG + 'bad-brads.jpg',
       line: 'Smoke on Groesbeck.', phone: '+15867897320', addr: '36845 Groesbeck Hwy, Clinton Township', q: 'Bad Brads' },
     { type: 'know' },
-    { type: 'jewel', name: 'Bigtime Eatz', kind: 'Deli · 15 Mile Rd, Clinton Township', img: IMG + 'bigtime-eatz.jpg',
+    { type: 'jewel', name: 'Bigtime Eatz', alt: 'AI-generated illustration of a stacked deli sandwich',  kind: 'Deli · 15 Mile Rd, Clinton Township', img: IMG + 'bigtime-eatz.jpg',
       story: ['SAMPLE STORY. The kind of place you only hear about from a neighbor: a deli counter on 15 Mile where the sandwiches come out bigger than you planned for.',
         'This is where the real Hidden Jewel story goes: who runs it, the order regulars swear by, and why it’s worth the drive. We write it after we visit.'],
       phone: '+15864222292', addr: '18645 15 Mile Rd, Clinton Township', q: 'Bigtime Eatz' },
-    { type: 'event', name: 'Big D’s Tavern', title: 'Friday Night Live', day: 'FRI', date: '11', kind: 'Bar & grill · Clinton Township', img: IMG + 'big-ds.jpg',
+    { type: 'event', name: 'Big D’s Tavern', alt: 'AI-generated illustration of a guitar and microphone on a tavern stage',  title: 'Friday Night Live', day: 'FRI', date: '11', kind: 'Bar & grill · Clinton Township', img: IMG + 'big-ds.jpg',
       line: 'Sample event: live local music, burgers and a full bar.', phone: '+15864666140', addr: '37235 S Groesbeck Hwy, Clinton Township', q: 'Big D' },
     { type: 'sbj' },
-    { type: 'biz', name: 'Morley’s Candy Factory', kind: 'Candy & chocolate · Clinton Township', img: IMG + 'morleys.jpg',
+    { type: 'biz', name: 'Morley’s Candy Factory', alt: 'AI-generated illustration of assorted chocolate truffles',  kind: 'Candy & chocolate · Clinton Township', img: IMG + 'morleys.jpg',
       line: 'Chocolate on Hall Rd.', addr: '23770 Hall Rd, Clinton Township', q: 'Morley' }
   ];
 
@@ -45,7 +45,11 @@
   function photo(r, wide) {
     var m = el('div', 'media' + (wide ? ' wide' : ''));
     var ph = el('div', 'ph'); ph.appendChild(el('b', null, r.name)); ph.appendChild(el('i', null, 'Photo coming')); m.appendChild(ph);
-    if (r.img) { var i = new Image(); i.alt = ''; i.loading = 'lazy'; i.decoding = 'async'; i.onload = function () { ph.remove(); }; i.onerror = function () { i.remove(); }; i.src = r.img; m.appendChild(i); }
+    if (r.img) {
+      var i = new Image(); i.alt = r.alt || ''; i.loading = 'lazy'; i.decoding = 'async';
+      i.onload = function () { ph.remove(); if (r.alt && /^AI-generated/.test(r.alt)) m.appendChild(el('span', 'ailabel', 'AI-generated illustration')); };
+      i.onerror = function () { i.remove(); }; i.src = r.img; m.appendChild(i);
+    }
     m.appendChild(el('div', 'shade'));
     return m;
   }
@@ -69,21 +73,29 @@
   var R = {
     spotlight: function (r) {
       var c = el('article', 'c spot'), m = el('div', 'media');
-      var ph = el('div', 'ph'); ph.appendChild(el('b', null, r.name)); ph.appendChild(el('i', null, 'Video coming')); m.appendChild(ph);
+      var ph = el('div', 'ph'); ph.appendChild(el('b', null, r.name)); m.appendChild(ph);
+      var soon = el('span', 'ailabel soon', 'Video coming');   // stays until a real video loads
       var v = document.createElement('video'); v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'metadata';
-      var still = new Image(); still.onload = function () { if (v.isConnected) v.poster = r.img; else { still.alt = ''; m.insertBefore(still, m.querySelector('.live')); ph.remove(); } };
-      still.src = r.img;   // poster only once it exists, so a missing file never shows a broken-image icon
+      var hasVideo = false, posterLabel = el('span', 'ailabel', 'AI-generated video poster');
+      var still = new Image(); still.alt = r.alt || ''; still.className = 'still';
+      still.onload = function () { m.insertBefore(still, ph); ph.remove(); if (!hasVideo) m.appendChild(posterLabel); };
+      still.src = r.img;   // shown only once it exists, so a missing file never shows a broken-image icon
+      v.addEventListener('loadeddata', function () { hasVideo = true; soon.remove(); posterLabel.remove(); still.remove(); ph.remove(); });
+      v.addEventListener('error', function () { v.remove(); }, true);
       v.src = r.video;
-      v.addEventListener('loadeddata', function () { ph.remove(); });
-      v.addEventListener('error', function () { v.remove(); if (still.complete && still.naturalWidth) { still.alt = ''; m.insertBefore(still, m.querySelector('.live')); ph.remove(); } }, true);
       m.appendChild(v);
       var live = el('div', 'live'); live.appendChild(el('span', 'kick gold', '★ Video Spotlight')); m.appendChild(live);
+      m.appendChild(soon);
       var play = el('button', 'play'); play.type = 'button'; play.setAttribute('aria-label', 'Play ' + r.name + ' video'); play.appendChild(el('span'));
-      play.onclick = function () { if (v.isConnected) { v.muted = false; v.play().catch(function () {}); play.remove(); } tap(r, 'listing_view'); };
+      play.onclick = function () {
+        tap(r, 'listing_view');
+        if (hasVideo) { v.muted = false; v.play().catch(function () {}); play.remove(); return; }
+        toast.textContent = 'Video coming soon'; toast.classList.add('on'); clearTimeout(tt); tt = setTimeout(function () { toast.classList.remove('on'); }, 1600);
+      };
       m.appendChild(play);
       m.appendChild(el('div', 'shade')); over(m, r.kind, 'gold', r.name, r.line);
       // autoplay muted when the card is on screen (saves data on phones)
-      if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { es.forEach(function (e) { if (!v.isConnected) return; if (e.isIntersecting) v.play().catch(function () {}); else v.pause(); }); }, { threshold: .5 }).observe(m);
+      if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { es.forEach(function (e) { if (!hasVideo || !v.isConnected) return; if (e.isIntersecting) v.play().catch(function () {}); else v.pause(); }); }, { threshold: .5 }).observe(m);
       c.appendChild(m);
       var b = el('div', 'body'); b.appendChild(el('p', null, r.addr)); b.appendChild(actions(r, ['call', 'go', 'web'])); c.appendChild(b);
       return c;
@@ -119,7 +131,7 @@
       return c;
     },
     sbj: function () {
-      var r = { name: 'Sum-Bourbon Joe', img: IMG + 'sbj.jpg' };
+      var r = { name: 'Sum-Bourbon Joe', img: IMG + 'sbj.jpg', alt: 'AI-generated illustration of a podcast microphone and bourbon glass' };
       var c = el('article', 'c sbj'), m = photo(r, true); over(m, 'Podcast', 'gold', 'Sum-Bourbon Joe', 'Bourbon + Macomb County'); c.appendChild(m);
       var b = el('div', 'body'); b.appendChild(el('p', null, 'New episodes on the people and places behind Macomb’s bourbon scene. Got a story? Joe will come to you.'));
       var a = el('div', 'acts'); a.appendChild(link('Listen on Instagram', 'https://www.instagram.com/sumbourbonjoe/', '', true));
