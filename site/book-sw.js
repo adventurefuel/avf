@@ -1,7 +1,7 @@
 /* The Book app service worker (scope /site/). Network first; when the phone is offline it shows the last
    copy of the page, or the directory shell. Never caches Supabase data (cross-origin requests pass through). */
-var CACHE = 'book-v2';
-var SHELL = ['/site/directory/', '/assets/book.css?v=1', '/assets/js/directory.js?v=4', '/assets/js/tbk-config.js?v=1',
+var CACHE = 'book-v3';
+var SHELL = ['/site/directory/', '/assets/book.css?v=1', '/assets/book-dark.css?v=2', '/assets/js/directory.js?v=5', '/assets/js/tbk-config.js?v=1',
   '/assets/js/book-app.js?v=2', '/assets/icons/book/book-192.png'];
 
 self.addEventListener('install', function (e) {

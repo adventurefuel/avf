@@ -1,0 +1,50 @@
+/* The Book · BLACK edition (Dec 6). Load AFTER book.css on The Book's inner pages.
+   Flips the palette: ink background, cream type. Brand colors and Anton/Outfit unchanged.
+   Orange and gold surfaces always keep black text for contrast. The public claim homepage does not load this file. */
+:root{--ink:#F3EFE6;--cream:#0A0A0A;--paper:#151311;--muted:#B7AEA1;--black:#0A0A0A;--line:#2E2A25}
+html,body{background:#0A0A0A;color:#F3EFE6}
+html :focus-visible{outline-color:#FF6B1A}
+
+/* forms */
+html input,html select,html textarea{background:#151311;color:#F3EFE6;border-color:#F3EFE6}
+html input::placeholder,html textarea::placeholder{color:#8F877B}
+html .msg{color:#FF9B8A}
+
+/* surfaces that must stay readable on orange / gold */
+html .tag.o,html .tag.g,html .badge,html .done,html .issue .free,html .kick,html .find:first-child,html .clear,
+html .tier.spot,html .tier.sponsor,html .biz.spot,html .spot .k{color:#0A0A0A}
+html .done h3,html .done p,html .tier.spot h3,html .tier.sponsor h3,html .tier.spot li,html .tier.sponsor li,html .tier.spot p,html .tier.sponsor p,html .tier.spot .price,html .tier.sponsor .price{color:#0A0A0A}
+html .tier.spot .note,html .tier.sponsor .note,html .biz.spot .k{color:#3D3A35}
+html .tier.spot .tag,html .tier.sponsor .tag,html .spotflag{background:#0A0A0A;color:#FFC633}
+html .tier.spot .addon{border-color:#0A0A0A}
+html .tier.spot .btn,html .tier.sponsor .btn{background:#0A0A0A;color:#F3EFE6;border-color:#0A0A0A;box-shadow:5px 5px 0 #FF6B1A}
+html .biz.spot{box-shadow:6px 6px 0 #F3EFE6}
+html .biz.spot p,html .biz.spot h2{color:#0A0A0A}
+
+/* dark sections become raised panels instead of flipping to cream */
+html .dark{background:#151311;color:#F3EFE6;border-top-color:#FF6B1A}
+html .dark .btn,html .story-cta .btn{background:#FF6B1A;color:#0A0A0A;border-color:#FF6B1A;box-shadow:5px 5px 0 #F3EFE6}
+html .dark input,html .dark select{border-color:#F3EFE6}
+html .story-cta{background:#151311;color:#F3EFE6;border-color:#FF6B1A;box-shadow:8px 8px 0 #FF6B1A}
+html .dash{background:#0A0A0A;color:#F3EFE6;border-color:#F3EFE6}
+html .kpi{background:#1C1916;border-color:#F3EFE6}
+html .kpi small{color:#B7AEA1}
+
+/* buttons: cream on black, orange shadow */
+html .btn{background:#F3EFE6;color:#0A0A0A;border-color:#F3EFE6}
+html .btn.alt{background:transparent;color:#F3EFE6;border-color:#F3EFE6}
+
+/* directory */
+html .biz{background:#151311}
+html .biz:hover{box-shadow:6px 6px 0 #FF6B1A}
+html .chip{background:#151311;border-color:#F3EFE6;color:#F3EFE6}
+html .chip[aria-pressed=true]{background:#FF6B1A;border-color:#FF6B1A;color:#0A0A0A}
+html .skel{border-color:#2E2A25;background:linear-gradient(90deg,#151311,#221f1b,#151311);background-size:200% 100%}
+html .facts,html .fact{background:#151311;border-color:#F3EFE6}
+html .empty{border-color:#F3EFE6}
+
+/* admin + sources */
+html .row{background:#151311;border-color:#F3EFE6}
+html .saved{color:#5BD68A}
+html .doc table{background:#151311;border-color:#F3EFE6}
+html .doc th,html .doc td{border-color:#2E2A25}

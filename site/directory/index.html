@@ -15,12 +15,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="The Book">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#F3EFE6">
+<meta name="theme-color" content="#0A0A0A">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/book/book-favicon-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Outfit:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="/assets/book.css?v=1">
+<link rel="stylesheet" href="/assets/book-dark.css?v=2">
 <style>
 .mast-name .logo-book{font-size:clamp(64px,13vw,150px)}
 .nav{display:flex;gap:22px;overflow-x:auto;padding:12px 0;border-bottom:1px solid var(--ink);font-weight:700;font-size:13px;letter-spacing:.14em;text-transform:uppercase;scrollbar-width:none}
@@ -86,7 +87,7 @@
       <h1 id="dirH" style="margin-top:14px">Find it in <span class="hot">The Book.</span></h1>
     </div>
     <form class="filters" id="filters" role="search" onsubmit="return false">
-      <div class="field"><label for="q">Search businesses</label><input id="q" type="search" placeholder="Pizza, barber, tire shop…" autocomplete="off" enterkeyhint="search"></div>
+      <div class="field"><label for="q">Search a business or what you need</label><input id="q" type="search" placeholder="Tacos, oil change, birthday cake, boba…" autocomplete="off" enterkeyhint="search"></div>
       <div class="field"><label for="city">City</label>
         <select id="city"><option value="">All cities</option><option>Chesterfield</option><option>Clinton Township</option><option>Fraser</option><option>Harrison Township</option><option>Macomb Township</option><option>Mount Clemens</option><option>Roseville</option><option>Shelby Township</option><option>St. Clair Shores</option><option>Sterling Heights</option><option>Utica</option><option>Warren</option></select></div>
       <div class="field"><label for="sort">Sort</label>
@@ -131,7 +132,7 @@
 <script src="/assets/js/config.js"></script>
 <script src="/assets/af.js" defer></script>
 <script src="/assets/js/tbk-config.js?v=1"></script>
-<script src="/assets/js/directory.js?v=4" defer></script>
+<script src="/assets/js/directory.js?v=5" defer></script>
 <script src="/assets/js/book-app.js?v=2" defer></script>
 </body>
 </html>
